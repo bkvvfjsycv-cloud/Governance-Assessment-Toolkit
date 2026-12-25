@@ -1,0 +1,78 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مختبر الحوكمة المؤسسية</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#152f42;font:16px/1.65 Arial,sans-serif}header{background:#102e40;color:white}main,nav{max-width:1100px;margin:auto;padding:24px}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}nav{padding-block:19px}b{font-size:19px}button{background:white;color:#184658;border:1px solid #cad7db;border-radius:10px;cursor:pointer;padding:10px 16px;font:600 15px/1.5 Arial}button:hover{border-color:#078278}button:focus-visible{outline:3px solid #e29843}nav button{color:white;background:transparent;border-color:#55717e}h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(28px,4vw,39px)}h2{font-size:24px}p,small{color:#526976}small{font-size:14px}.lead{margin:12px 0 22px;flex-wrap:wrap}.primary,.active{background:#076d65;color:white;border-color:#076d65}.layout{display:grid;grid-template-columns:285px 1fr;gap:22px;align-items:start}article,aside{background:white;padding:24px;border:1px solid #dce5e8;border-radius:18px}aside{padding:18px}progress{width:100%;accent-color:#087870;height:10px;display:block;margin:12px 0 20px}.tab{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;margin:4px 0;text-align:start;padding:13px 10px}.tab.active{background:#dff3ed;color:#095d54}.tab span{font-size:14px;direction:ltr}.question{padding:18px 0;border-top:1px solid #e0e7e9;font-size:18px;font-weight:600}.options{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}.options button{padding:10px 3px}.foot{margin:22px 0;flex-wrap:wrap}.note{background:#fff3de;color:#744710;padding:15px;border-radius:12px;margin-bottom:14px}.link{background:none;border:0;text-decoration:underline}.metric{background:#133c50;color:#fff;padding:22px;border-radius:14px;margin-bottom:16px}.metric strong{font-size:34px;display:block}.bar{height:9px;background:#e1ebed;border-radius:6px;margin:7px 0 17px;overflow:hidden}.bar div{height:100%;background:#078276}.issue{border-bottom:1px solid #dae4e5;padding:13px 0}details{margin:16px 0}summary{cursor:pointer;font-weight:bold}.mark{display:inline-flex;gap:4px;align-items:end;margin-inline-end:10px}.mark i{display:block;height:19px;width:6px;background:#63d8bd}.mark i:nth-child(2){height:27px}.mark i:last-child{height:14px}dialog{max-width:min(420px,90vw);border:0;border-radius:15px;padding:24px;color:inherit}dialog::backdrop{background:#102e4077}
+@media(max-width:760px){main,nav{padding:15px}.layout{display:block}aside{margin-bottom:13px;padding:13px}.tabs{display:flex;overflow:auto;gap:5px}.tab{white-space:nowrap;gap:9px;border:1px solid #e0e7e9;padding:8px;width:auto}article{padding:16px}.question{font-size:17px}progress{margin:7px 0}b{font-size:16px}.options button{font-size:14px}nav button{padding:7px 10px}}
+@media print{button,aside,details,.lead{display:none!important}.layout{display:block}article{border:0;padding:0}.issue,.note{break-inside:avoid}body,header,.metric{background:white;color:black}*{print-color-adjust:exact}}
+</style><header><nav><b><span class="mark"><i></i><i></i><i></i></span><span id="brand"></span></b><button id="lang"></button></nav></header><main id="app"></main><dialog id="confirmBox"><p id="message"></p><div class="row"><button id="cancel"></button><button id="ok" class="primary"></button></div></dialog>
+<script>
+const axes=[
+['الصلاحيات والمسؤوليات','Authority and roles',
+['هل تحدد الوثائق صاحب المسؤولية عن كل مرحلة؟','Do records name the owner of each stage?','سمّ مسؤولًا لكل مرحلة في دليل الإجراء.','Name an owner for each stage in the procedure.'],
+['هل يستطيع المسؤول اتخاذ القرارات اللازمة ضمن تفويضه؟','Can owners make the required decisions under their mandate?','قارن القرارات المطلوبة بجدول التفويض وحدد النواقص.','Compare required decisions with delegated powers.'],
+['هل تُعاد المعاملات مرارًا بسبب خلاف على صاحب الاختصاص؟','Are cases repeatedly returned over disputed ownership?','راجع عينة من المعاملات المعادة وحدد موضع الخلاف.','Trace returned cases to locate disputed handoffs.',1]],
+['المساءلة','Accountability',
+['هل يمكن تتبّع كل قرار إلى من اتخذه؟','Can each decision be traced to its maker?','سجّل صاحب القرار وتاريخه ومبرراته.','Record the decision maker, date and rationale.'],
+['هل تحدد محاضر الاجتماعات مسؤول التنفيذ وموعده؟','Do minutes assign actions and deadlines?','أضف اسم المسؤول والموعد لكل بند في المحضر.','Assign an owner and deadline to each action.'],
+['هل توجد قرارات معتمدة بلا سجل يحدد من اعتمدها؟','Do any approvals lack a record of who authorized them?','طابق عينة من الموافقات مع سجل الاعتماد.','Reconcile sampled approvals with authorization records.',1]],
+['التنسيق المؤسسي','Coordination',
+['هل تتفق الإدارات على شروط قبول المعاملة؟','Do teams agree on handoff criteria?','وحّد قائمة شروط القبول بين الإدارات.','Agree on a shared handoff checklist.'],
+['هل لكل مراجعة غرض مختلف ومحدد؟','Does each review have a distinct purpose?','حدّد غرض كل مراجعة قبل دمج أي رقابتين.','Map review purposes before combining controls.'],
+['هل تطلب إدارتان المستند نفسه مرارًا دون سبب موثق؟','Do two teams repeatedly request the same document without a recorded reason?','تتبّع طلبات المستند وحدد سبب إعادة طلبه.','Trace repeat requests and document why they occur.',1]],
+['مؤشرات الأداء','Performance measures',
+['هل يقتصر مؤشر الإنجاز على المعاملات المكتملة؟','Does the completion metric count only finished cases?','عرّف الإنجاز بنقطة إتمام الخدمة.','Define completion at the point of service delivery.'],
+['هل تقيس الجهة عودة المشكلة بعد إغلاق البلاغ؟','Does the agency track recurrence after ticket closure?','تابع تكرار المشكلة خلال فترة محددة بعد الإغلاق.','Track recurrence within a defined period after closure.'],
+['هل تُحتسب إعادة معاملة ناقصة إنجازًا في المؤشر نفسه؟','Does that same metric count returning an incomplete case as completion?','افصل حركات المعاملة عن عدد المعاملات المكتملة.','Separate activity counts from completed cases.',1]],
+['اتخاذ القرار','Decision-making',
+['هل يوجد مسار معتمد لحسم خلافات الاختصاص؟','Is there an approved route for resolving ownership disputes?','حدّد جهة الحسم في كل مستوى من مستويات التصعيد.','Name the decision authority at each escalation level.'],
+['هل يتابع مكتب المسؤول تنفيذ القرارات حتى الإغلاق؟','Does the executive office follow decisions through implementation?','أنشئ سجل متابعة يتطلب دليلًا على التنفيذ.','Track actions and require evidence of implementation.'],
+['هل تبقى خلافات الاختصاص معلقة لغياب جهة حسم معروفة؟','Do ownership disputes stall because nobody knows who decides?','اختبر مسار التصعيد على آخر خلاف لم يُحسم.','Test the escalation route on the latest unresolved dispute.',1]]];
+const sample=[0,2,0,0,1,2,1,2,0,0,2,0,0,2,0];
+const pairs=[[0,2],[3,5],[7,8],[9,11],[12,14]];
+const qs=axes.flatMap(a=>a.slice(2));
+function assess(a){
+ const pts=a.map((x,i)=>x===null||x===3?null:x===1?1:qs[i][4]?x:2-x);
+ const scores=axes.map((_,i)=>{const v=pts.slice(3*i,3*i+3);return v.includes(null)?null:v.reduce((x,y)=>x+y,0)});
+ return {pts,scores,flags:pairs.filter(([x,y])=>a[x]===0&&a[y]===0),total:scores.includes(null)?null:scores.reduce((x,y)=>x+y,0)}
+}
+let en=0,step=0,answers=Array(15).fill(null),demo=false;
+const t=(ar,eng)=>en?eng:ar,$=id=>document.getElementById(id);
+function change(i){step=i;render();window.scrollTo(0,0)}
+function choose(i,v){answers[i]=v;render();$('q'+i+'v'+v).focus({preventScroll:true})}
+function reset(useDemo){
+ const run=()=>{demo=useDemo;answers=demo?[...sample]:Array(15).fill(null);change(demo?5:0)};
+ if(!answers.some(x=>x!==null))return run();
+ $('message').textContent=t('ستُستبدل الإجابات الحالية. هل تريد المتابعة؟','Replace your current answers?');
+ $('cancel').textContent=t('إلغاء','Cancel');$('ok').textContent=t('متابعة','Continue');
+ $('cancel').onclick=()=>$('confirmBox').close();$('ok').onclick=()=>{$('confirmBox').close();run()};$('confirmBox').showModal()
+}
+$('lang').onclick=()=>{en=1-en;render()};
+function render(){
+ document.documentElement.dir=en?'ltr':'rtl';document.documentElement.lang=en?'en':'ar';
+ document.title=$('brand').textContent=t('مختبر الحوكمة المؤسسية','Governance Lab');$('lang').textContent=t('English','العربية');
+ const count=answers.filter(x=>x!==null).length,labels=t(['نعم','جزئيًا','لا','لا أعلم'],['Yes','Partly','No','Unsure']);
+ const {pts,scores,flags,total}=assess(answers);
+ const tabs=axes.map((a,i)=>`<button class="tab ${step===i?'active':''}" onclick="change(${i})">${a[en]} <span>${answers.slice(i*3,i*3+3).filter(x=>x!==null).length}/3</span></button>`).join('');
+ let body='';
+ if(step<5){
+ body=`<h2>${axes[step][en]}</h2><p>${t('استند إلى سجلات إجراء واحد خلال آخر ثلاثة أشهر.','Use records for one process over the last three months.')}</p>`+
+ axes[step].slice(2).map((q,j)=>{let i=step*3+j;return `<div class="question" role="group" aria-labelledby="l${i}"><div id="l${i}">${q[en]}</div><div class="options">${labels.map((l,v)=>`<button id="q${i}v${v}" aria-pressed="${answers[i]===v}" class="${answers[i]===v?'active':''}" onclick="choose(${i},${v})">${l}</button>`).join('')}</div></div>`}).join('')+
+ `<div class="row foot">${step?`<button onclick="change(${step-1})">${t('السابق','Back')}</button>`:'<span></span>'}<button class="primary" onclick="change(${step+1})">${step===4?t('عرض التقرير','View report'):t('المحور التالي','Next section')}</button></div>`;
+ }else{
+ const order=pts.map((v,i)=>i).sort((a,b)=>(pts[a]??3)-(pts[b]??3));
+ body=`<h2>${t('تقرير التشخيص الأولي','Preliminary assessment')}</h2><div class="metric">${t('مجموع نقاط الممارسات','Practice score')}<strong>${total===null?t('بيانات غير كافية','Insufficient evidence'):'<bdi>'+total+' / 30</bdi>'}</strong>${t('بنود تحتاج معلومات إضافية','Items needing evidence')} · ${pts.filter(x=>x===null).length}</div>`+
+ axes.map((a,i)=>`<div class="row">${a[en]}<bdi>${scores[i]===null?t('غير مكتمل','Incomplete'):scores[i]+' / 6'}</bdi></div><div class="bar">${scores[i]===null?'':'<div style="width:'+scores[i]*100/6+'%"></div>'}</div>`).join('')+
+ `<h3>${t('تعارضات محتملة','Potential inconsistencies')} (${flags.length})</h3>`+
+ flags.map(([x,y])=>`<div class="note"><b>${axes[Math.floor(x/3)][en]}</b><br>${qs[x][en]} — ${labels[0]}<br>${qs[y][en]} — ${labels[0]}<br>${t('تحقق من تطابق النطاق والفترة، ثم راجع حالة فعلية.','Check scope and period, then review an actual case.')}</div>`).join('')+
+ `<h3>${t('أولويات المعالجة والتحقق','Action and evidence priorities')}</h3>`+
+ (order.filter(i=>pts[i]!==2).map(i=>`<div class="issue"><small>${axes[Math.floor(i/3)][en]} · ${pts[i]===null?t('استكمال الأدلة','Evidence needed'):pts[i]===0?t('أولوية أولى','First priority'):t('تحسين','Improve')}</small><div>${qs[i][en]} — ${labels[answers[i]]??t('بلا إجابة','Skipped')}</div><p>${pts[i]===null?t('اجمع دليلًا قبل الحكم على هذا البند.','Collect evidence before rating this item.'):qs[i][2+en]}</p><button onclick="change(${Math.floor(i/3)})">${t('مراجعة المحور','Review section')}</button></div>`).join('')||t('لم تظهر فجوات في الإجابات.','No gaps flagged in these answers.'))+
+ `<div class="row foot"><button onclick="change(0)">${t('تعديل الإجابات','Edit answers')}</button><button class="primary" onclick="window.print()">${t('طباعة التقرير','Print report')}</button></div>`;
+ }
+ $('app').innerHTML=`<div class="row lead"><div><h1>${t('تقييم حوكمة الإجراءات','Process governance review')}</h1><p>${t('اختر إجراءً حكوميًا واحدًا وقيّم طريقة تنفيذه عبر خمسة محاور.','Select one public service process and assess it across five areas.')}</p></div><button onclick="reset(true)">${t('تجربة حالة حكومية','Try a sample case')}</button></div>
+ ${demo?'<div class="note">'+t('محاكاة افتراضية لطلبات ترخيص بلدي. تعيد الإدارات طلب المستندات ويُحتسب إرجاع الطلب الناقص إنجازًا. يمكنك تعديل الإجابات.','Fictional municipal permits case. Teams request duplicate documents and count incomplete returns as completions. Answers are editable.')+'</div>':''}
+ <div class="layout"><aside><div class="row"><b>${t('تقدّم التقييم','Progress')}</b><bdi>${count} / 15</bdi></div><progress max="15" value="${count}"></progress><div class="tabs">${tabs}</div><button class="tab ${step===5?'active':''}" onclick="change(5)">${t('تقرير التشخيص','Assessment report')}</button><button class="link" onclick="reset(false)">${t('بدء تقييم جديد','Start over')}</button></aside><article>${body}</article></div>
+ <details><summary>${t('كيف نحسب النتيجة؟','Scoring method')}</summary>${t('لكل ممارسة إيجابية نقطتان عند تحققها، ونقطة عند تحققها جزئيًا، وصفر عند غيابها. نعكس الدرجات للسؤال الثالث في كل محور لأنه يصف مشكلة. تتساوى أوزان البنود. تعرض الأداة الإجابات بنعم على أزواج محددة للمراجعة دون خصم إضافي. تعكس الأولوية درجة البند فقط، ولا تقيس شدة المخاطر.','Each positive practice scores 2 for yes, 1 for partly and 0 for no. Each third question describes a problem and is reverse-scored. All items have equal weight. Selected yes/yes pairs prompt review without further deductions. Priorities reflect item scores, not risk severity.')}</details>
+ <small>${t('أداة تجريبية للتقييم الذاتي. لا تمثل معيارًا حكوميًا معتمدًا. لا تُحفظ الإجابات عند تحديث الصفحة.','Experimental self-assessment, not an official standard. Reloading clears answers.')}</small>`;
+ const tab=document.querySelector('.tabs .active');if(tab)tab.parentElement.scrollLeft=tab.offsetLeft-tab.parentElement.offsetLeft
+}
+render()
+</script></html>
